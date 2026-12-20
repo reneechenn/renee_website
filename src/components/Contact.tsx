@@ -38,7 +38,7 @@ export function Contact() {
         <div className="envelope__letter" id="letter" hidden={!open}>
           <p className="letter__hi">dear visitor,</p>
           <p>
-            Thanks for stopping by. I'm looking for internships and interesting projects, and I'm always happy to walk
+            Thanks for stopping by. I'm open to internships and full-time roles (graduating May 2027), and I'm always happy to walk
             someone through how something I built works. Write me anytime.
           </p>
           <div className="letter__actions">

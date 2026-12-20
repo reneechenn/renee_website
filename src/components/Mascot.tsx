@@ -4,6 +4,7 @@ import { profile } from "../content"
 const LINES: Record<string, string[]> = {
   who: [
     "Renee is a CS student at Stony Brook, graduating May 2027. She builds full-stack apps and data projects.",
+    "She's open to internships and full-time roles. Go tell her you saw me ♡",
     "She's interned in NYC city IT, film production, and help-desk support. Very good at taming spreadsheets.",
   ],
   building: [

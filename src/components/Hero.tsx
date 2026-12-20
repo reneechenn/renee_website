@@ -29,7 +29,7 @@ export function Hero() {
       <section className="hero" id="top">
         <div className="hero__copy">
           <p className="kicker">
-            <span className="dot" /> CS @ Stony Brook · New York · open to internships
+            <span className="dot" /> CS @ Stony Brook · New York · open to internships &amp; full-time roles
           </p>
           <h1 className="hero__name">
             <Wobble text="RENEE" />
