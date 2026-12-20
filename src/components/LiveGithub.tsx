@@ -7,10 +7,8 @@ type Repo = {
   html_url: string
   description: string | null
   language: string | null
-  stargazers_count: number
   homepage: string | null
   fork: boolean
-  updated_at: string
 }
 
 export function LiveGithub() {
@@ -26,45 +24,42 @@ export function LiveGithub() {
         if (!r.ok) throw new Error("github")
         return r.json() as Promise<Repo[]>
       })
-      .then((data) => setRepos(data))
-      .catch(() => setError(true))
+      .then((data) => setRepos(data.filter((r) => !r.fork)))
+      .catch((e: unknown) => {
+        if (!(e instanceof DOMException && e.name === "AbortError")) setError(true)
+      })
     return () => ctrl.abort()
   }, [])
 
-  const featured = new Set(featuredProjects.map((p) => p.repo))
+  const featured = new Set(
+    featuredProjects.flatMap((p) => (p.github ? [p.github.split("/").pop()!.toLowerCase()] : [])),
+  )
 
   return (
-    <div className="github-live">
-      <div className="github-live__head">
-        <h3>Live from GitHub</h3>
-        <p>Pulled from @{profile.githubUser} so this list stays current.</p>
+    <div className="receipt">
+      <div className="receipt__head">
+        <strong>MORE FROM THE SHELF</strong>
+        <span>live from github · @{profile.githubUser}</span>
       </div>
-      {error && <p className="muted">GitHub is quiet right now — featured projects above still work.</p>}
-      {!repos && !error && <p className="muted">Fetching repositories…</p>}
+      {error && <p className="muted">GitHub is napping right now. The deck above still works.</p>}
+      {!repos && !error && <p className="muted">fetching repos…</p>}
       {repos && (
-        <ul className="repo-list">
+        <ul className="receipt__list">
           {repos.map((repo) => (
             <li key={repo.id}>
               <a href={repo.html_url} target="_blank" rel="noreferrer">
-                <span>
+                <span className="receipt__name">
                   {repo.name}
-                  {featured.has(repo.name) && <em>featured</em>}
-                  {repo.fork && <em>fork</em>}
+                  {featured.has(repo.name.toLowerCase()) && <em>♡ in deck</em>}
                 </span>
-                <small>{repo.description ?? "No description"}</small>
+                <small>{repo.description ?? "no description yet"}</small>
               </a>
-              <div>
-                {repo.language && <span>{repo.language}</span>}
-                {repo.homepage && (
-                  <a href={repo.homepage} target="_blank" rel="noreferrer">
-                    demo
-                  </a>
-                )}
-              </div>
+              <span className="receipt__lang">{repo.language ?? "—"}</span>
             </li>
           ))}
         </ul>
       )}
+      <p className="receipt__foot">✦ thank you for browsing ✦</p>
     </div>
   )
 }

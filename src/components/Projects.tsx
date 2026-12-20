@@ -1,100 +1,163 @@
-import { useRef, type PointerEvent } from "react"
-import { featuredProjects, relatedRepos, type Project } from "../content"
+import { useRef, useState, type PointerEvent } from "react"
+import { featuredProjects, type Project } from "../content"
 import { LiveGithub } from "./LiveGithub"
 
-function TiltCard({ project, index }: { project: Project; index: number }) {
-  const ref = useRef<HTMLElement>(null)
+function TarotCard({
+  project,
+  flipped,
+  drawn,
+  onFlip,
+}: {
+  project: Project
+  flipped: boolean
+  drawn: boolean
+  onFlip: () => void
+}) {
+  const tilt = useRef<HTMLDivElement>(null)
 
-  function onMove(e: PointerEvent<HTMLElement>) {
-    const el = ref.current
-    if (!el) return
+  function onMove(e: PointerEvent<HTMLDivElement>) {
+    const el = tilt.current
+    if (!el || e.pointerType !== "mouse") return
     const r = el.getBoundingClientRect()
     const px = (e.clientX - r.left) / r.width
     const py = (e.clientY - r.top) / r.height
-    const rx = (py - 0.5) * -10
-    const ry = (px - 0.5) * 12
-    el.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`
+    el.style.setProperty("--rx", `${(py - 0.5) * -12}deg`)
+    el.style.setProperty("--ry", `${(px - 0.5) * 14}deg`)
     el.style.setProperty("--gx", `${px * 100}%`)
     el.style.setProperty("--gy", `${py * 100}%`)
   }
 
   function onLeave() {
-    const el = ref.current
-    if (!el) return
-    el.style.transform = "rotateX(0) rotateY(0)"
+    tilt.current?.style.setProperty("--rx", "0deg")
+    tilt.current?.style.setProperty("--ry", "0deg")
   }
 
   return (
-    <article
-      ref={ref}
-      className={`project-card project-card--${index + 1}`}
-      style={{ ["--accent" as string]: project.accent }}
+    <div
+      ref={tilt}
+      id={`card-${project.id}`}
+      className={`tarot ${flipped ? "is-flipped" : ""} ${drawn ? "is-drawn" : ""}`}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
     >
-      <div className="project-card__chrome" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </div>
-      <div className="project-card__topline">
-        <p className="eyebrow">0{index + 1}</p>
-        <span className="project-card__status">{project.live ? "Playable now" : "Code-first build"}</span>
-      </div>
-      <div className="project-card__visual" aria-hidden="true">
-        <div className="project-card__screen">
-          <span />
-          <span />
-          <span />
+      <div className="tarot__inner">
+        <button
+          type="button"
+          className="tarot__face tarot__front"
+          onClick={onFlip}
+          aria-label={`${project.name}: ${project.arcana}. Flip for details`}
+          tabIndex={flipped ? -1 : 0}
+        >
+          <span className="tarot__numeral">{project.numeral}</span>
+          <span className="tarot__art" aria-hidden="true">
+            <span className="tarot__rays" />
+            <span className="tarot__glyph">{project.glyph}</span>
+          </span>
+          <span className="tarot__name">{project.name}</span>
+          <span className="tarot__title">{project.arcana}</span>
+        </button>
+        <div className="tarot__face tarot__back" aria-hidden={!flipped}>
+          <div className="tarot__backtop">
+            <span className="status-pill">{project.status}</span>
+            <button type="button" className="tarot__close" onClick={onFlip} tabIndex={flipped ? 0 : -1}>
+              flip back ↺
+            </button>
+          </div>
+          <h3>{project.name}</h3>
+          <p className="tarot__blurb">{project.blurb}</p>
+          {project.stat && (
+            <p className="tarot__stat">
+              <strong>{project.stat.value}</strong>
+              <span>{project.stat.label}</span>
+            </p>
+          )}
+          <ul className="hearts-list hearts-list--small">
+            {project.highlights.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+          <div className="chip-row chip-row--small">
+            {project.stack.map((s) => (
+              <span key={s} className="chip">
+                {s}
+              </span>
+            ))}
+          </div>
+          <div className="tarot__links">
+            {project.github && (
+              <a href={project.github} target="_blank" rel="noreferrer" tabIndex={flipped ? 0 : -1}>
+                code ↗
+              </a>
+            )}
+            {project.live && (
+              <a href={project.live} target="_blank" rel="noreferrer" tabIndex={flipped ? 0 : -1}>
+                live demo ↗
+              </a>
+            )}
+          </div>
         </div>
       </div>
-      <header>
-        <h3>{project.name}</h3>
-        <p className="project-card__blurb">{project.blurb}</p>
-      </header>
-      <p className="project-card__details">{project.details}</p>
-      <ul className="chip-row">
-        {project.stack.map((s) => (
-          <li key={s} className="chip">
-            {s}
-          </li>
-        ))}
-      </ul>
-      <footer>
-        <a href={project.github} target="_blank" rel="noreferrer">
-          Code
-        </a>
-        {project.live && (
-          <a href={project.live} target="_blank" rel="noreferrer">
-            Live demo
-          </a>
-        )}
-      </footer>
-    </article>
+    </div>
   )
 }
 
+const READINGS = [
+  "The cards say: you will open a pull request today.",
+  "A full-stack fortune: your API returns 200 OK.",
+  "The stars align: someone should email Renee.",
+  "An omen of clean data and zero merge conflicts.",
+]
+
 export function Projects() {
+  const [flipped, setFlipped] = useState<string[]>([])
+  const [drawn, setDrawn] = useState<string | null>(null)
+  const [reading, setReading] = useState("Six cards. Click one to read it, or let fate pick.")
+
+  const toggle = (id: string) =>
+    setFlipped((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))
+
+  function draw() {
+    const pool = featuredProjects.filter((p) => !flipped.includes(p.id))
+    const deck = pool.length ? pool : featuredProjects
+    const pick = deck[Math.floor(Math.random() * deck.length)]!
+    if (!pool.length) setFlipped([])
+    setDrawn(pick.id)
+    window.setTimeout(() => setFlipped((f) => (f.includes(pick.id) ? f : [...f, pick.id])), 450)
+    window.setTimeout(() => setDrawn(null), 1400)
+    document.getElementById(`card-${pick.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })
+    setReading(
+      `You drew ${pick.numeral} · ${pick.arcana}. ${READINGS[Math.floor(Math.random() * READINGS.length)]}`,
+    )
+  }
+
   return (
-    <section className="section" id="projects">
-      <div className="section__head">
-        <p className="eyebrow">Projects</p>
-        <h2>From GitHub, but arranged like the ones already spread across my desk.</h2>
-      </div>
-      <div className="project-grid">
-        {featuredProjects.map((p, i) => (
-          <TiltCard key={p.id} project={p} index={i} />
+    <section className="section section--tarot" id="projects">
+      <header className="section__head">
+        <p className="kicker">03 · the deck</p>
+        <h2 className="display">projects</h2>
+        <div className="reading">
+          <button type="button" className="btn" onClick={draw}>
+            shuffle &amp; draw ✦
+          </button>
+          <button type="button" className="btn btn--ghost" onClick={() => setFlipped(featuredProjects.map((p) => p.id))}>
+            reveal all
+          </button>
+          <p className="reading__text" aria-live="polite">
+            {reading}
+          </p>
+        </div>
+      </header>
+      <div className="tarot-grid">
+        {featuredProjects.map((p) => (
+          <TarotCard
+            key={p.id}
+            project={p}
+            flipped={flipped.includes(p.id)}
+            drawn={drawn === p.id}
+            onFlip={() => toggle(p.id)}
+          />
         ))}
       </div>
-      <p className="related">
-        Also worth opening:{" "}
-        {relatedRepos.map((r) => (
-          <a key={r.name} href={r.url} target="_blank" rel="noreferrer">
-            {r.name}
-          </a>
-        ))}
-        <span> — {relatedRepos[0]?.note}</span>
-      </p>
       <LiveGithub />
     </section>
   )

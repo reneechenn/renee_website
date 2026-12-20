@@ -10,37 +10,28 @@ import { Projects } from "./components/Projects"
 import { Skills } from "./components/Skills"
 import { HuntProvider } from "./hunt"
 
-function Shell() {
-  return (
-    <>
-      <Cursor />
-      <div className="grain" aria-hidden="true" />
-      <div className="page-shell">
-        <Nav />
-        <div className="page-main">
-          <main className="page-content">
-            <Hero />
-            <About />
-            <Experience />
-            <Projects />
-            <Skills />
-            <Contact />
-            <HuntField />
-          </main>
-          <footer className="site-foot">
-            <p>Built to feel closer to a desk full of notes than a polished brochure.</p>
-          </footer>
-        </div>
-      </div>
-      <CartDock />
-    </>
-  )
-}
-
 export default function App() {
   return (
     <HuntProvider>
-      <Shell />
+      <Cursor />
+      <div className="grain" aria-hidden="true" />
+      <Nav />
+      <main className="page">
+        <Hero />
+        <About />
+        <Experience />
+        <Projects />
+        <Skills />
+        <Contact />
+        <HuntField />
+      </main>
+      <footer className="site-foot">
+        <p>
+          made with lace, react &amp; too many pinterest boards <span aria-hidden="true">♡</span> renee chen{" "}
+          {new Date().getFullYear()}
+        </p>
+      </footer>
+      <CartDock />
     </HuntProvider>
   )
 }

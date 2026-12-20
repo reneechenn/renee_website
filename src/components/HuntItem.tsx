@@ -1,30 +1,12 @@
 import type { CSSProperties } from "react"
 import { useHunt } from "../hunt"
-import type { HuntId } from "../content"
+import { charmGlyphs, huntItems, type HuntId } from "../content"
 
-const glyphs: Record<HuntId, string> = {
-  list: "☰",
-  badge: "◆",
-  disc: "◎",
-  chip: "▣",
-}
-
-const winGlyphs: Record<HuntId, string> = {
-  list: "✦",
-  badge: "✶",
-  disc: "★",
-  chip: "✹",
-}
-
-export function HuntItem({
-  id,
-}: {
-  id: HuntId
-}) {
-  const { found, find, complete, placementFor } = useHunt()
+export function HuntItem({ id }: { id: HuntId }) {
+  const { found, find, placementFor } = useHunt()
   const already = found.includes(id)
-  const glyph = complete && already ? winGlyphs[id] : glyphs[id]
   const placement = placementFor(id)
+  const label = huntItems.find((h) => h.id === id)?.label ?? id
   const style = {
     "--hunt-x": placement.x,
     "--hunt-y": placement.y,
@@ -35,12 +17,13 @@ export function HuntItem({
   return (
     <button
       type="button"
-      className={`hunt-item ${already ? "is-found" : ""} ${complete ? "is-complete" : ""}`}
+      className={`hunt-item hunt-item--${id} ${already ? "is-found" : ""}`}
       onClick={() => find(id)}
-      aria-label={complete && already ? `Collected ${id} token` : already ? "Already collected" : `Collect ${id}`}
+      aria-label={already ? `${label} collected` : `Collect the ${label} charm`}
+      disabled={already}
       style={style}
     >
-      <span aria-hidden="true">{glyph}</span>
+      <span aria-hidden="true">{charmGlyphs[id]}</span>
     </button>
   )
 }
